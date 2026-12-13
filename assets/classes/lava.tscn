@@ -10,6 +10,8 @@ script/source = "extends Area2D
 @onready var GAME_OVER = load(\"res://assets/classes/GAME_OVER.tscn\")
 @onready var Camera = $\"../../Player/Camera2D\"
 
+var UI_VISIBLE = false
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	Self.body_entered.connect(collision)
@@ -17,8 +19,9 @@ func _ready() -> void:
 func collision(body):
 	print(body.name)
 	
-	if body.name == \"Player\":
+	if body.name == \"Player\" and not UI_VISIBLE:
 		print(\"You are dead !\")
+		UI_VISIBLE = true
 		var UI = GAME_OVER.instantiate()
 		Camera.add_child(UI)
 

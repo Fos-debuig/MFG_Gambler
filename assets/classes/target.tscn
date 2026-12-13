@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bgkf4anw1u5oi"]
+
+[ext_resource type="Texture2D" uid="uid://bcgilfvst8gbh" path="res://assets/sprites/terc.png" id="1_lxq3s"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_3uh6l"]
+radius = 15.0
+
+[node name="Target" type="Node2D" unique_id=1518327414]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1514908650]
+texture = ExtResource("1_lxq3s")
+
+[node name="target" type="StaticBody2D" parent="." unique_id=291979402]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="target" unique_id=1359967114]
+shape = SubResource("CircleShape2D_3uh6l")

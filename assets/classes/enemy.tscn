@@ -59,7 +59,8 @@ func act():
 	if state == states.IDLE:
 		pass
 	if state == states.WALKING:
-		print(\"Walking to my destionation :\" + str(walking_destination))
+		#print(\"Walking to my destionation :\" + str(walking_destination))
+		pass
 		
 	if state == states.WONDER:
 		print(\"Where should I go ?\")
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	
 	if decision_time >= DECISION_TIME:
 		decide()
-		print(\"I'm thinking (98IQ)\")
+		print(\"I'm thinking\")
 		decision_time = 0
 
 	# Handle jump.
@@ -182,6 +183,8 @@ physics_material_override = SubResource("PhysicsMaterial_8lnx3")
 gravity_scale = 0.0
 can_sleep = false
 freeze_mode = 1
+contact_monitor = true
+max_contacts_reported = 10
 script = SubResource("GDScript_78la8")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RigidBody2D" unique_id=1739620757]
