@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://wmhmovi2cm0g"]
+
+[ext_resource type="Texture2D" uid="uid://cpjaylng64160" path="res://assets/sprites/lava.png" id="1_aae3p"]
+
+[sub_resource type="GDScript" id="GDScript_tlqni"]
+resource_name = "COLLIDER_LAVA"
+script/source = "extends Area2D
+
+@onready var Self = $\".\"
+@onready var GAME_OVER = load(\"res://assets/classes/GAME_OVER.tscn\")
+@onready var Camera = $\"../../Player/Camera2D\"
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	Self.body_entered.connect(collision)
+
+func collision(body):
+	print(body.name)
+	
+	if body.name == \"Player\":
+		print(\"You are dead !\")
+		var UI = GAME_OVER.instantiate()
+		Camera.add_child(UI)
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s5wq3"]
+size = Vector2(32, 5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eak20"]
+size = Vector2(32, 26.5)
+
+[node name="Node2D" type="Node2D" unique_id=699899221]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1113860640]
+position = Vector2(16, -13.5)
+script = SubResource("GDScript_tlqni")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1055552756]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_s5wq3")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1011434922]
+position = Vector2(16, -16)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_aae3p")
+
+[node name="LavaCollision" type="RigidBody2D" parent="." unique_id=403541899]
+collision_layer = 255
+collision_mask = 250
+gravity_scale = 0.0
+can_sleep = false
+freeze_mode = 1
+contact_monitor = true
+max_contacts_reported = 100
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LavaCollision" unique_id=1825204528]
+position = Vector2(16, -13.25)
+shape = SubResource("RectangleShape2D_eak20")

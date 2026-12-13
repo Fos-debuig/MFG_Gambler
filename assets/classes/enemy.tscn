@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://dm5mesr77dwhl"]
 
-[ext_resource type="Texture2D" uid="uid://c7tibduw4jpwr" path="res://assets/sprites/Crank.png" id="1_0dnno"]
+[ext_resource type="Texture2D" uid="uid://wawco7mkblio" path="res://assets/sprites/enemy.png" id="1_0dnno"]
 
-[sub_resource type="GDScript" id="GDScript_0dnno"]
-resource_name = "Enemy"
+[sub_resource type="GDScript" id="GDScript_246jt"]
+resource_name = "enemy"
 script/source = "extends Node2D
 
 const SPEED = 600.0
@@ -14,7 +14,7 @@ enum states {IDLE, WONDER, WALKING, HUNTING}
 
 var RNG = RandomNumberGenerator.new()
 
-var decision = 0
+var decision_time = 0
 var walking_destination = TYPE_NIL
 var sees_player = false
 
@@ -61,7 +61,85 @@ func act():
 	if state == states.WALKING:
 		print(\"Walking to my destionation :\" + str(walking_destination))
 		
-		Self.position = Vector2i(walking_destination)
+	if state == states.WONDER:
+		print(\"Where should I go ?\")
+		
+		var random_x = RNG.randi_range(-30, 30) 
+		var random_y = RNG.randi_range(-30, 30)
+		
+		walking_destination = Vector2i(random_x, random_y)
+		state = states.WALKING
+
+	if state == states.HUNTING:
+		print(\"Here he is!\")
+
+func _physics_process(delta: float) -> void:		
+	decision_time += 1 * delta
+	
+	if decision_time >= DECISION_TIME:
+		decide()
+		print(\"I'm thinking (98IQ)\")
+		decision_time = 0
+
+	# Handle jump.
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+		#velocity.x = direction * SPEED
+		#velocity.x = move_toward(velocity.x, 0, SPEED)
+"
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8lnx3"]
+
+[sub_resource type="GDScript" id="GDScript_78la8"]
+resource_name = "collision_detection"
+script/source = "extends Node2D
+
+const SPEED = 600.0
+const JUMP_VELOCITY = -600.0
+const DECISION_TIME = 5 # Seconds
+
+enum states {IDLE, WONDER, WALKING, HUNTING}
+
+var RNG = RandomNumberGenerator.new()
+
+var decision_time = 2
+var walking_destination = TYPE_NIL
+var sees_player = false
+var collision_bound = false
+
+@onready var DetectionCircle = $\".\"
+@onready var Self = $\".\"
+
+var state = states.IDLE
+
+func _ready():
+	pass
+func decide():
+	if not sees_player:
+		var decision = RNG.randi_range(1, 3)
+
+		# god forbid me
+		if decision == 1:
+			state = states.IDLE
+		if decision == 2:
+			state = states.WONDER
+		if decision == 3:
+			state = states.WALKING
+		# I forgot
+		if decision == 4:
+			state = states.HUNTING
+	else:
+		state = states.HUNTING
+
+	act()
+	
+
+func act():
+	if state == states.IDLE:
+		pass
+	if state == states.WALKING:
+		print(\"Walking to my destionation :\" + str(walking_destination))
 		
 	if state == states.WONDER:
 		print(\"Where should I go ?\")
@@ -76,43 +154,43 @@ func act():
 		print(\"Here he is!\")
 
 func _physics_process(delta: float) -> void:		
-	decision += 1 * delta
+	decision_time += 1 * delta
 	
-	if decision >= DECISION_TIME:
+	if decision_time >= DECISION_TIME:
 		decide()
 		print(\"I'm thinking (98IQ)\")
-		decision = 0
-
-	# Handle jump.
-
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-		#velocity.x = direction * SPEED
-		#velocity.x = move_toward(velocity.x, 0, SPEED)
+		decision_time = 0
 "
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_eak20"]
 radius = 107.298645
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3uh6l"]
-size = Vector2(20, 22)
+size = Vector2(24, 39)
 
 [node name="Node2D" type="Node2D" unique_id=1495368011]
-script = SubResource("GDScript_0dnno")
+script = SubResource("GDScript_246jt")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1831329605]
 scale = Vector2(0.453125, 0.453125)
 texture = ExtResource("1_0dnno")
 
 [node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=1793851327]
-collision_layer = 3
-collision_mask = 3
+collision_layer = 2
+collision_mask = 2
+physics_material_override = SubResource("PhysicsMaterial_8lnx3")
+gravity_scale = 0.0
+can_sleep = false
+freeze_mode = 1
+script = SubResource("GDScript_78la8")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RigidBody2D" unique_id=1739620757]
+position = Vector2(1, -33)
 shape = SubResource("CircleShape2D_eak20")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1819293132]
+[node name="Enemy" type="StaticBody2D" parent="." unique_id=1819293132]
+metadata/HP = 100.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=955740863]
-position = Vector2(0, -1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemy" unique_id=955740863]
+position = Vector2(1, -32.5)
 shape = SubResource("RectangleShape2D_3uh6l")

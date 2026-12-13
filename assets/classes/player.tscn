@@ -1,19 +1,24 @@
 [gd_scene format=3 uid="uid://dntxuurepgtj5"]
 
-[ext_resource type="Texture2D" uid="uid://dx5x3rsj34j" path="res://assets/sprites/MFG_Player.png" id="1_4flbx"]
+[ext_resource type="Texture2D" uid="uid://bu2dh273a34qy" path="res://assets/sprites/bob.png" id="1_8lnx3"]
 
 [sub_resource type="GDScript" id="GDScript_8lnx3"]
 script/source = "extends CharacterBody2D
 
 # Main constants
-const SPEED = 450.0
-const JUMP_VELOCITY = -600.0
+var SPEED = 450.0
+const JUMP_VELOCITY = -500.0
 const LEFT = -1
 const RIGHT = 1
 
 # Imports
-@onready var Sprite = $Sprite2D
+@onready var Sprite = $PlayerSprite
 @onready var BulletScene = load(\"res://assets/classes/bullet.tscn\")
+@onready var Self = $\".\"
+
+var has_double_jumped = false
+var space_down = false
+var sprinting = false
 
 # Heading of the player
 var heading = RIGHT
@@ -22,6 +27,8 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	else:
+		has_double_jumped = false
 
 	# Handle jump.
 	# Get the input direction and handle the movement/deceleration.
@@ -34,13 +41,29 @@ func _physics_process(delta: float) -> void:
 	elif direction == 1:
 		heading = RIGHT
 		Sprite.flip_h = false
-		
-	if Input.is_action_just_pressed(\"shoot\") and false == true:
-		var Bullet = BulletScene.instantiate()
-		Bullet.init(500, heading, $\".\".position)
-		get_parent().add_child(Bullet)
-	if Input.is_action_just_pressed(\"jump\") and is_on_floor():
+	
+	if Input.is_action_just_pressed(\"jump\") and is_on_floor() and not space_down:
 		velocity.y = JUMP_VELOCITY
+		space_down = true
+	elif Input.is_action_just_pressed(\"jump\"):
+		space_down = false
+		if not has_double_jumped:
+			velocity.y = JUMP_VELOCITY
+			has_double_jumped = true
+		else:
+			print(\"Double jump is out\")
+			
+	if Input.is_action_just_pressed(\"sprint\"):
+		if not sprinting:
+			sprinting = true
+			SPEED = 1.3 * SPEED
+			
+	if Input.is_action_just_released(\"sprint\"):
+		sprinting = false
+		
+			
+	if Input.is_action_just_released(\"jump\"):
+		space_down = false
 	
 	if direction:
 		velocity.x = direction * SPEED
@@ -51,15 +74,31 @@ func _physics_process(delta: float) -> void:
 "
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8lnx3"]
-size = Vector2(20, 49)
+size = Vector2(20, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ide7g"]
+size = Vector2(15, 52)
 
 [node name="Player" type="CharacterBody2D" unique_id=1760848060]
-position = Vector2(0, -27)
+position = Vector2(0, -30)
+collision_mask = 5
 script = SubResource("GDScript_8lnx3")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=117682828]
-position = Vector2(0, 2.5)
+[node name="Player" type="CollisionShape2D" parent="." unique_id=117682828]
+position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_8lnx3")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=535997841]
-texture = ExtResource("1_4flbx")
+[node name="PlayerSprite" type="Sprite2D" parent="." unique_id=535997841]
+texture = ExtResource("1_8lnx3")
+
+[node name="PlayerRB2D" type="RigidBody2D" parent="." unique_id=118425624]
+collision_layer = 0
+collision_mask = 255
+gravity_scale = 0.0
+can_sleep = false
+freeze_mode = 1
+max_contacts_reported = 200
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerRB2D" unique_id=1606277465]
+position = Vector2(0.5, 4)
+shape = SubResource("RectangleShape2D_ide7g")
