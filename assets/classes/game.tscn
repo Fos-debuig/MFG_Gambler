@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://c8e8jlwb8fc7a"]
+
+[ext_resource type="Texture2D" uid="uid://df8msrepwhr62" path="res://build/web/index.png" id="1_8vwuf"]
+[ext_resource type="PackedScene" uid="uid://dm5mesr77dwhl" path="res://assets/classes/enemy.tscn" id="1_jbcdi"]
+[ext_resource type="Texture2D" uid="uid://bpdg16cq24khh" path="res://assets/sprites/Texture_atlas_MFG.png" id="2_0r4yq"]
+[ext_resource type="PackedScene" uid="uid://dntxuurepgtj5" path="res://assets/classes/player.tscn" id="2_8vwuf"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ide7g"]
+particle_flag_disable_z = true
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_0r4yq"]
+load_path = "res://.godot/imported/Kár.png-a87b8c34b64beb602752e9e33aaffdc3.ctex"
+
+[sub_resource type="GDScript" id="GDScript_ide7g"]
+resource_name = "GunScript"
+script/source = "extends Sprite2D
+
+@onready var BulletInstance = load(\"res://assets/classes/bullet.tscn\")
+@onready var Self = $\"..\"
+@onready var Sprite = $\".\"
+@onready var Player = $\"../..\"
+@onready var ShootDirection = $ShootDirection
+@onready var BulletSpawnPoint = $Node2D
+@onready var RayCast = $RayCast2D
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+func c_process(delta: float) -> void:
+	var mouse_pos = get_global_mouse_position()
+	var window = get_window().size
+	var result = TYPE_NIL
+	Self.look_at(mouse_pos)
+	
+	if Input.is_action_just_pressed(\"shoot\"):
+		var collision = RayCast.is_colliding()
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	var mouse_pos = get_global_mouse_position()
+	var local_mouse_pos = get_local_mouse_position()
+	var window = get_window().size
+	Self.look_at(mouse_pos)
+	
+	if Input.is_action_just_pressed(\"shoot\"):
+		var Bullet = BulletInstance.instantiate()
+		Bullet.init(50, ShootDirection.position, BulletSpawnPoint.position)
+		get_parent().add_child(Bullet)
+		
+	if mouse_pos.x > Player.position.x:
+		Sprite.flip_v = false
+	else:
+		Sprite.flip_v = true
+"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0r4yq"]
+texture = ExtResource("2_0r4yq")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.780746, -4.676326, 10.341875, -4.856185, 10.341877, 3.7770338, -11.600889, 4.136751)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16.457073, -5.935339, 16.636934, -6.115197, 16.636934, 16.007425, -16.277214, 16.007425)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16.457073, -5.935339, 16.636934, -6.115197, 16.636934, 16.007425, -16.277214, 16.007425)
+
+[sub_resource type="TileSet" id="TileSet_uabpp"]
+physics_layer_0/collision_layer = 3
+physics_layer_0/collision_mask = 3
+sources/0 = SubResource("TileSetAtlasSource_0r4yq")
+
+[node name="Game" type="Node2D" unique_id=1777420507]
+
+[node name="CharacterBody2D" parent="." unique_id=764320484 instance=ExtResource("1_jbcdi")]
+position = Vector2(199, 296)
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1107652611]
+visible = false
+position = Vector2(519, 144)
+scale = Vector2(0.0966797, 2.900391)
+emitting = false
+texture = ExtResource("1_8vwuf")
+lifetime = 16.150000000000002
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_ide7g")
+
+[node name="Sprite2D" parent="." unique_id=860929914 instance=ExtResource("2_8vwuf")]
+position = Vector2(520, 149)
+
+[node name="Camera2D" type="Camera2D" parent="Sprite2D" unique_id=1728094514]
+zoom = Vector2(1.5, 1.5)
+limit_smoothed = true
+position_smoothing_enabled = true
+
+[node name="Node2D2" type="Node2D" parent="Sprite2D" unique_id=157682985]
+position = Vector2(-1, -5)
+scale = Vector2(0.09667971, 0.09667971)
+
+[node name="Gun" type="Sprite2D" parent="Sprite2D/Node2D2" unique_id=768951253]
+z_index = 1
+scale = Vector2(0.99999994, 0.99999994)
+texture = SubResource("CompressedTexture2D_0r4yq")
+offset = Vector2(435.445, 0)
+flip_h = true
+script = SubResource("GDScript_ide7g")
+
+[node name="ShootDirection" type="Node2D" parent="Sprite2D/Node2D2/Gun" unique_id=1289550692]
+position = Vector2(1422.097, -31.03)
+scale = Vector2(64, 64)
+
+[node name="Node2D" type="Node2D" parent="Sprite2D/Node2D2/Gun" unique_id=789360842]
+position = Vector2(-1.306, -31.03)
+scale = Vector2(64, 64)
+
+[node name="RayCast2D" type="RayCast2D" parent="Sprite2D/Node2D2/Gun" unique_id=1379626987]
+scale = Vector2(1, 30)
+target_position = Vector2(3290.987, 0)
+
+[node name="TileMap" type="TileMap" parent="." unique_id=1069415725]
+tile_set = SubResource("TileSet_uabpp")
+format = 2
+layer_0/tile_data = PackedInt32Array(786465, 65536, 0, 786463, 65536, 0, 786467, 65536, 0, 786461, 65536, 0, 786469, 65536, 0, 786459, 65536, 0, 1572907, 65536, 0, 1572908, 65536, 0, 1572909, 65536, 0, 1572910, 65536, 0, 1572911, 65536, 0, 1572912, 65536, 0, 1572913, 65536, 0, 1572914, 65536, 0, 1572915, 65536, 0, 1572916, 65536, 0, 1572917, 65536, 0, 1572918, 65536, 0, 1572919, 65536, 0, 1572920, 65536, 0, 1572921, 65536, 0, 1572889, 65536, 0, 1572888, 65536, 0, 1572887, 65536, 0, 1572886, 65536, 0, 1572885, 65536, 0, 1572884, 65536, 0, 1572883, 65536, 0, 1572882, 65536, 0, 1572881, 65536, 0, 1572880, 65536, 0, 1572879, 65536, 0, 1572878, 65536, 0, 1572877, 65536, 0, 1572876, 65536, 0, 1572875, 65536, 0, 1572874, 65536, 0, 1572873, 65536, 0, 1572923, 131072, 0, 1572924, 131072, 0, 1572925, 131072, 0, 1572926, 131072, 0, 1572927, 131072, 0, 1572928, 131072, 0, 1572929, 131072, 0, 1572930, 131072, 0, 1572931, 131072, 0, 1572932, 131072, 0, 1572933, 131072, 0, 1572934, 131072, 0, 1572871, 131072, 0, 1572870, 131072, 0, 1572869, 131072, 0, 1572868, 131072, 0, 1572867, 131072, 0, 1572866, 131072, 0, 1572865, 131072, 0, 1441854, 131072, 0, 1507390, 131072, 0, 1376318, 131072, 0, 1310782, 131072, 0, 1245246, 131072, 0)

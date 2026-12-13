@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://dntxuurepgtj5"]
+
+[ext_resource type="Texture2D" uid="uid://dx5x3rsj34j" path="res://assets/sprites/MFG_Player.png" id="1_4flbx"]
+
+[sub_resource type="GDScript" id="GDScript_8lnx3"]
+script/source = "extends CharacterBody2D
+
+# Main constants
+const SPEED = 450.0
+const JUMP_VELOCITY = -600.0
+const LEFT = -1
+const RIGHT = 1
+
+# Imports
+@onready var Sprite = $Sprite2D
+@onready var BulletScene = load(\"res://assets/classes/bullet.tscn\")
+
+# Heading of the player
+var heading = RIGHT
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var direction := Input.get_axis(\"left\", \"right\")
+		
+	if direction == -1:
+		heading = LEFT
+		Sprite.flip_h = true
+	elif direction == 1:
+		heading = RIGHT
+		Sprite.flip_h = false
+		
+	if Input.is_action_just_pressed(\"shoot\") and false == true:
+		var Bullet = BulletScene.instantiate()
+		Bullet.init(500, heading, $\".\".position)
+		get_parent().add_child(Bullet)
+	if Input.is_action_just_pressed(\"jump\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+	
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = lerp(velocity.x, move_toward(velocity.x, 0, SPEED), 1.0)
+
+	move_and_slide()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8lnx3"]
+size = Vector2(20, 49)
+
+[node name="Player" type="CharacterBody2D" unique_id=1760848060]
+position = Vector2(0, -27)
+script = SubResource("GDScript_8lnx3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=117682828]
+position = Vector2(0, 2.5)
+shape = SubResource("RectangleShape2D_8lnx3")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=535997841]
+texture = ExtResource("1_4flbx")

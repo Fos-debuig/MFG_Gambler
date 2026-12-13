@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://b6wafuneoyepc"]
+
+[ext_resource type="Texture2D" uid="uid://xicaxbjfwxw3" path="res://assets/sprites/TILES.png" id="1_cv8vp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ide7g"]
+size = Vector2(34, 22)
+
+[node name="StaticBody2D" type="StaticBody2D" unique_id=1010468492]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1809662070]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_ide7g")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=60527844]
+texture = ExtResource("1_cv8vp")

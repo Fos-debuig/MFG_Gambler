@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://pcwtudcwrj8b"]
+
+[ext_resource type="Texture2D" uid="uid://ujjy0yd8w7xm" path="res://assets/sprites/bulet.png" id="2_scvot"]
+
+[sub_resource type="GDScript" id="GDScript_scvot"]
+script/source = "extends StaticBody2D
+
+var b_direction = TYPE_NIL
+var b_speed = TYPE_NIL
+var b_start_pos = TYPE_NIL
+var position_set = false
+
+@onready var Self = $\".\"
+@onready var BulletCollider = $RigidBody2D
+
+func init(speed, direction, position):
+	b_direction = direction
+	b_speed = speed
+	b_start_pos = position
+	
+	resize_bullet()
+	
+func resize_bullet():
+	$Sprite2D.scale.x = 16
+	$Sprite2D.scale.y = 16
+
+func collision(body):
+	print(\"Detected an interstection \")
+	
+	if \"collision_layer\" in body:	
+		if body.collision_layer == 1:
+			print(\"Collision with a collision layer !\")
+			Self.queue_free()
+	elif not body.name == \"Gun\":
+		print(\"Collision without collision_layer\")
+		Self.queue_free()
+	else:
+		pass
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	BulletCollider.body_entered.connect(collision)
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	if not position_set:
+		Self.position = b_start_pos
+		position_set = true
+		
+	if b_direction.x < 0:
+		$Sprite2D.flip_h = true
+	
+	Self.position += (b_speed * b_direction) * delta
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ide7g"]
+size = Vector2(20, 11)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3uh6l"]
+size = Vector2(20, 10)
+
+[node name="StaticBody2D" type="StaticBody2D" unique_id=1059447344]
+collision_layer = 2
+collision_mask = 2
+script = SubResource("GDScript_scvot")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=229131336]
+position = Vector2(-2, 0)
+shape = SubResource("RectangleShape2D_ide7g")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=302239633]
+texture = ExtResource("2_scvot")
+offset = Vector2(2.15, 0.425)
+
+[node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=1590231383]
+collision_layer = 2
+collision_mask = 2
+contact_monitor = true
+max_contacts_reported = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RigidBody2D" unique_id=1941230092]
+position = Vector2(-2, 0)
+shape = SubResource("RectangleShape2D_3uh6l")

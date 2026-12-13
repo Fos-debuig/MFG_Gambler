@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c8e8jlwb8fc7a"]
+
+[ext_resource type="PackedScene" uid="uid://b6wafuneoyepc" path="res://assets/classes/platform.tscn" id="1_0r4yq"]
+[ext_resource type="PackedScene" uid="uid://dntxuurepgtj5" path="res://assets/classes/player.tscn" id="2_8vwuf"]
+
+[node name="Game" type="Node2D" unique_id=1777420507]
+
+[node name="StaticBody2D" parent="." unique_id=1010468492 instance=ExtResource("1_0r4yq")]
+
+[node name="Sprite2D" parent="." unique_id=860929914 instance=ExtResource("2_8vwuf")]
+position = Vector2(526, 153)
